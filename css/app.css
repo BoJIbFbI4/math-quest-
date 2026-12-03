@@ -167,7 +167,7 @@ h1, h2, h3, p { margin: 0; }
   background: hsl(var(--hue) 95% 97%);
   border-color: hsl(var(--hue) 55% 72%);
 }
-.lvl:nth-child(even) { margin-top: 36px; }
+.lvl:nth-of-type(even) { margin-top: 36px; }
 .lvl-n {
   width: 72px;
   height: 72px;
@@ -411,7 +411,7 @@ h1, h2, h3, p { margin: 0; }
   .key { height: clamp(58px, 7vh, 84px); }
   .help-viz .viz-svg { max-height: 180px; }
   .lvl { width: clamp(150px, 29vw, 240px); min-height: 210px; }
-  .lvl:nth-child(even) { margin-top: 0; }
+  .lvl:nth-of-type(even) { margin-top: 0; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .key { height: 54px; font-size: 28px; }
@@ -666,3 +666,31 @@ body[data-theme='sub'] .hill-front { animation-duration: 5s; animation-direction
 @keyframes flame { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.12) rotate(3deg); } }
 @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+/* ---------- GSAP choreography (js/anim.js). html.gsap is set only when GSAP runs; CSS keyframes stay as the fallback. ---------- */
+html.gsap .logo span, html.gsap .end-stars .star.on, html.gsap .sticker-pop { animation: none; }
+html.gsap .btn3d { transition: border-bottom-width .06s; }
+
+.wipe { position: fixed; inset: 0; z-index: 70; overflow: hidden; }
+.wipe-circle { position: absolute; border-radius: 50%; will-change: transform; }
+.wipe-emoji { position: absolute; left: 50%; top: 50%; font-size: clamp(90px, 18vmin, 160px); line-height: 1; filter: drop-shadow(0 8px 12px rgba(31, 42, 68, .25)); }
+
+.path { position: relative; }
+.lvl { z-index: 1; }
+.lvl-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.lvl-trail path { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 12; stroke-linecap: round; filter: drop-shadow(0 3px 0 rgba(31, 42, 68, .12)); }
+
+.end-buddy-wrap { display: flex; justify-content: center; }
+
+/* Level map: stepping-stones on a road instead of cards, so the road between them shows. */
+.lvl.btn3d { background: none; border: 0; min-height: 0; padding: 8px 4px; gap: 6px; }
+.lvl.locked.btn3d, .lvl.practice.btn3d { background: none; }
+.lvl:nth-of-type(even) { margin-top: 64px; }
+.lvl-n { width: 100px; height: 100px; font-size: 50px; border: 6px solid #fff; box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .15), 0 7px 0 rgba(31, 42, 68, .18); }
+.lvl.locked .lvl-n { font-size: 38px; }
+.lvl.practice .lvl-n { border-color: var(--warn); }
+.lvl-stars, .lvl-d, .lvl-tag { background: rgba(255, 255, 255, .92); border-radius: 999px; padding: 2px 12px; }
+.lvl-stars { font-size: 24px; }
+.lvl-d { font-size: 15px; max-width: 190px; }
+.lvl-badge { top: -4px; right: 18%; }
+.lvl-here { top: -36px; }

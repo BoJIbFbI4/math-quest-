@@ -243,7 +243,7 @@
       const starRow = [1, 2, 3].map((i) => `<span class="star${i <= sum.stars ? ' on' : ''}" style="--d:${i * 0.25}s">★</span>`).join('');
       return `<div class="screen end">
         <div class="card end-card">
-          <span class="buddy end-buddy${sum.stars >= 2 ? ' party' : ''}">${S.buddy}</span>
+          <div class="end-buddy-wrap"><span class="buddy end-buddy${sum.stars >= 2 ? ' party' : ''}">${S.buddy}</span></div>
           <div class="end-stars">${sum.stars ? '<div class="burst" aria-hidden="true"></div>' : ''}${starRow}</div>
           <h1>${esc(t('end.title.' + sum.stars))}</h1>
           ${sum.stars === 0 ? `<p>${esc(t('end.sub.0'))}</p>` : ''}
@@ -366,16 +366,25 @@
     },
   };
 
+  const themeOf = (v) =>
+    v.name === 'home' || v.name === 'stickers'
+      ? v.name
+      : v.name === 'gate' || v.name === 'parent'
+        ? 'parent'
+        : WORLDS[v.topic]
+          ? v.topic
+          : 'home';
+
+  // Motion is optional: without the hook (no GSAP, or an older cached file) the game simply doesn't animate.
+  const anim = (name, ...args) => {
+    const f = MQ.anim && MQ.anim[name];
+    return f ? f(...args) : undefined;
+  };
+  const WIPE_COLORS = { home: '#9fdcff', stickers: '#ffc2e2', parent: '#dfe7f2' };
+  let tapOrigin = null; // the button being handled, so a world change can grow out of it
+
   function applyTheme() {
-    const name = view.name;
-    const next =
-      name === 'home' || name === 'stickers'
-        ? name
-        : name === 'gate' || name === 'parent'
-          ? 'parent'
-          : WORLDS[view.topic]
-            ? view.topic
-            : 'home';
+    const next = themeOf(view);
     if (next === theme) return;
     theme = next;
     doc.body.dataset.theme = next;
@@ -398,15 +407,32 @@
   }
 
   function go(name, extra = {}) {
+    const next = { ...extra, name };
+    const origin = tapOrigin;
+    tapOrigin = null;
+    const world = themeOf(next);
+    if (origin && world !== theme && MQ.anim && MQ.anim.worldWipe) {
+      const tp = MQ.topicById[world];
+      const color = tp ? `hsl(${tp.hue} 85% 72%)` : WIPE_COLORS[world] || WIPE_COLORS.home;
+      const emoji = (WORLDS[world] && WORLDS[world].badge) || { home: S.buddy, stickers: '🎁' }[world] || '⚙️';
+      MQ.anim.worldWipe(origin, color, emoji, () => show(next));
+      return;
+    }
+    show(next);
+  }
+
+  function show(next) {
     clearTimers();
     MQ.clearConfetti();
-    if (name !== 'parent') {
+    anim('reset');
+    if (next.name !== 'parent') {
       resetArmed = false;
       parentNote = { id: '', text: '', bad: false };
     }
-    view = { ...extra, name };
+    view = next;
     render();
     g.scrollTo(0, 0);
+    anim('enter', view.name, app);
   }
 
   // ---------- play ----------
@@ -547,6 +573,7 @@
     st.classList.toggle('on', session.streak >= 2);
     $('#hintBtn').disabled = true;
     $('#pad').classList.add('locked');
+    anim('correct', app);
     later(advance, 1500);
   }
 
@@ -587,7 +614,9 @@
     typed = '';
     busy = false;
     revealed = false;
+    anim('reset');
     render();
+    anim('problemIn', app);
     if (session.problem.reask) say(t('fb.reask'), 'think');
     if (S.settings.speech) MQ.speak(speechText(session.problem), t.L.speech);
   }
@@ -745,8 +774,11 @@
     if (!b || b.disabled) return;
     MQ.sfx.unlock();
     if (b.dataset.act !== 'key' || view.name === 'play') MQ.sfx.play('tap');
+    if (b.dataset.act === 'key') anim('press', b);
     const fn = ACT[b.dataset.act];
+    tapOrigin = b;
     if (fn) fn(b.dataset.v, b);
+    tapOrigin = null;
   });
 
   // Parent-zone form controls save immediately; the name field is not re-rendered so it keeps focus.
@@ -771,6 +803,7 @@
   });
 
   doc.addEventListener('keydown', (e) => {
+    if (anim('blocking')) return;
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (view.name !== 'play' && view.name !== 'gate') return;
     if (/^[0-9]$/.test(e.key)) press(e.key);
@@ -789,6 +822,12 @@
 
   if (g.navigator.storage && g.navigator.storage.persist) g.navigator.storage.persist().catch(() => {});
 
+  // The level road follows the stops, which wrap differently after a rotation.
+  g.addEventListener('resize', () => {
+    if (view.name === 'levels') anim('levelPath', $('.path'), false);
+  });
+
   applySettings();
   render();
+  anim('enter', view.name, app);
 })(globalThis);
