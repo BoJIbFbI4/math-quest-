@@ -28,7 +28,8 @@
 <div id="app"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <noscript>Math Quest needs JavaScript.</noscript>
-<!-- Load order matters: core first, then languages and topics (topics appear on the home screen in this order), app last. -->
+<!-- Load order matters: vendored libraries, then core, languages and topics (topics appear on the home screen in this order), app last. -->
+<script src="vendor/gsap.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/i18n/en.js"></script>
 <script src="js/i18n/ru.js"></script>
@@ -43,6 +44,7 @@
 <script src="js/session.js"></script>
 <script src="js/store.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/anim.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

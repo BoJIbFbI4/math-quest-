@@ -2,7 +2,9 @@
 
 A maths trainer for a 2nd grader. She types every answer on a big number pad: there is no multiple choice, help shows pictures instead of answers, and right answers get confetti, praise and stars. 6 topics × 5 levels, in Russian, English and Italian. It runs on a Mac and an iPad.
 
-Plain HTML, CSS and JavaScript with **no third-party code**: no npm packages, CDN, web fonts or analytics. Sounds are synthesised, and pictures are drawn in SVG.
+Plain HTML, CSS and JavaScript, with no build step, no CDN, no web fonts and no analytics. Sounds are synthesised, and pictures are drawn in SVG.
+
+The only third-party code is [GSAP](https://gsap.com) 3.15.1 (animation), copied into `vendor/gsap.min.js`. Before it was added, the file was checked: its npm SHA-512 integrity matched, it was byte-identical on npm and jsDelivr, it contains no network, eval or storage calls, and OSV lists no vulnerabilities. A test pins its SHA-256, so any change to it fails the tests until it is checked again. GSAP is free under its [standard license](https://gsap.com/standard-license). Without GSAP, or with Reduce Motion on, the game still works and simply doesn't animate.
 
 ## Play on the Mac
 
@@ -90,6 +92,8 @@ js/topics/*.js        one file per topic, 5 levels each
 js/session.js         round rules: attempts, pauses, scoring, re-asks
 js/store.js           saving, validation, backup codes, unlocks, stickers
 js/fx.js              sounds, confetti, read-aloud
+js/anim.js            GSAP choreography: world wipe, screen entrances, level road
+vendor/gsap.min.js    vetted, pinned animation library
 js/app.js             screens and input
 tests/                node --test, no dependencies
 docs/plan.html        research and design plan
