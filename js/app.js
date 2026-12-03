@@ -140,6 +140,11 @@
       return `<button class="btn3d key ${k}" data-act="key" data-v="${k}"${aria}>${label}</button>`;
     }).join('')}</div>`;
 
+  const langPick = () =>
+    `<label class="btn3d lang-pick">🌐 ${S.lang.toUpperCase()}<select class="lang-sel" aria-label="${esc(t('parent.lang'))}">${MQ.LANG_CODES.map(
+      (c) => `<option value="${c}"${c === S.lang ? ' selected' : ''}>${esc(MQ.langs[c].name)}</option>`
+    ).join('')}</select></label>`;
+
   // ---------- views ----------
   const VIEWS = {
     home() {
@@ -147,9 +152,7 @@
       const owned = MQ.store.stickers(S.stars).length;
       return `<div class="screen home">
         <header class="top">
-          <div class="langs">${MQ.LANG_CODES.map(
-            (c) => `<button class="btn3d lang-btn${c === S.lang ? ' on' : ''}" data-act="lang" data-v="${c}" aria-label="${esc(MQ.langs[c].name)}">${c.toUpperCase()}</button>`
-          ).join('')}</div>
+          ${langPick()}
           <button class="btn3d icon-btn" data-act="gate" aria-label="${esc(t('home.parents'))}">⚙️</button>
         </header>
         <h1 class="logo" aria-label="${esc(t('app.title'))}">${Array.from(t('app.title'))
@@ -200,7 +203,7 @@
         <header class="top">
           <button class="btn3d back" data-act="home" aria-label="${esc(t('play.back'))}">←</button>
           <h1>${tp.icon} ${esc(t('topic.' + tp.id))}</h1>
-          <span class="icon-btn"></span>
+          ${langPick()}
         </header>
         <p class="sub">${esc(t('levels.pick'))}</p>
         <div class="path">${nodes}</div>
@@ -216,13 +219,14 @@
           <button class="btn3d back" data-act="quit" aria-label="${esc(t('play.back'))}">←</button>
           <div class="dots" id="dots">${dotsHTML()}</div>
           <div class="streak${session.streak >= 2 ? ' on' : ''}" id="streak">🔥 ${session.streak}</div>
+          ${langPick()}
         </header>
         <div class="play-main">
           <section class="stage">
             <div class="card q-card">
               <div class="buddy-row"><span class="buddy" id="buddy">${S.buddy}</span><div class="bubble" id="bubble"></div>
                 ${MQ.canSpeak() ? `<button class="btn3d read" data-act="read" aria-label="${esc(t('play.read'))}">🔊</button>` : ''}</div>
-              <div class="question" id="question">${questionHTML(p, false)}</div>
+              <div class="question" id="question">${questionHTML(p, revealed)}</div>
             </div>
             <div class="card help" id="help"></div>
           </section>
@@ -242,6 +246,7 @@
       const nextOpen = level < MQ.LEVELS && MQ.store.unlocked(S, tp.id, level + 1);
       const starRow = [1, 2, 3].map((i) => `<span class="star${i <= sum.stars ? ' on' : ''}" style="--d:${i * 0.25}s">★</span>`).join('');
       return `<div class="screen end">
+        <header class="top"><span></span>${langPick()}</header>
         <div class="card end-card">
           <div class="end-buddy-wrap"><span class="buddy end-buddy${sum.stars >= 2 ? ' party' : ''}">${S.buddy}</span></div>
           <div class="end-stars">${sum.stars ? '<div class="burst" aria-hidden="true"></div>' : ''}${starRow}</div>
@@ -271,7 +276,7 @@
         <header class="top">
           <button class="btn3d back" data-act="home" aria-label="${esc(t('play.back'))}">←</button>
           <h1>🎁 ${esc(t('stickers.title'))}</h1>
-          <span class="icon-btn"></span>
+          ${langPick()}
         </header>
         <p class="sticker-info">${esc(toNext ? t('stickers.next', { n: toNext }) : t('stickers.all'))} · ${esc(t('stickers.pick'))}</p>
         <div class="sticker-grid">${cells}</div>
@@ -291,7 +296,7 @@
         <header class="top">
           <button class="btn3d back" data-act="home" aria-label="${esc(t('play.back'))}">←</button>
           <h1>${esc(t('parent.title'))}</h1>
-          <span class="icon-btn"></span>
+          ${langPick()}
         </header>
         <div class="gate"><div class="card gate-card">${body}</div></div>
       </div>`;
@@ -322,7 +327,7 @@
       const opt = (v, cur, label) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
       return `<div class="screen parent">
         <header class="top">
-          <span class="icon-btn"></span>
+          ${langPick()}
           <h1>⚙️ ${esc(t('parent.title'))}</h1>
           <button class="btn3d small-btn" data-act="home">${esc(t('parent.close'))}</button>
         </header>
@@ -402,7 +407,10 @@
     applyTheme();
     app.innerHTML = VIEWS[view.name]();
     app.dataset.view = view.name;
-    if (view.name === 'play') updateHelp();
+    if (view.name === 'play') {
+      updateHelp();
+      if (busy) $('#pad').classList.add('locked');
+    }
     if (view.name === 'gate' && gate.step === 1) wireHold();
   }
 
@@ -480,9 +488,8 @@
 
   function lockPad(ms) {
     busy = true;
-    const pad = $('#pad');
     const bar = $('#lockbar i');
-    pad.classList.add('locked');
+    $('#pad').classList.add('locked');
     bar.style.transition = 'none';
     bar.style.transform = 'scaleX(1)';
     void bar.offsetWidth;
@@ -490,7 +497,7 @@
     bar.style.transform = 'scaleX(0)';
     later(() => {
       busy = false;
-      pad.classList.remove('locked');
+      $('#pad').classList.remove('locked');
     }, ms);
   }
 
@@ -674,13 +681,6 @@
 
   // ---------- actions ----------
   const ACT = {
-    lang(v) {
-      if (!MQ.LANG_CODES.includes(v)) return;
-      S.lang = v;
-      save();
-      applySettings();
-      render();
-    },
     topic: (v) => go('levels', { topic: v }),
     home: () => go('home'),
     level(v) {
@@ -791,7 +791,7 @@
   app.addEventListener('change', (e) => {
     const el = e.target;
     if (el.name === 'p-gender') S.gender = el.value === 'm' ? 'm' : 'f';
-    else if (el.id === 'p-lang' && MQ.LANG_CODES.includes(el.value)) S.lang = el.value;
+    else if ((el.id === 'p-lang' || el.classList.contains('lang-sel')) && MQ.LANG_CODES.includes(el.value)) S.lang = el.value;
     else if (el.id === 'p-round') S.settings.roundLen = Number(el.value);
     else if (el.id === 'p-sound') S.settings.sound = el.checked;
     else if (el.id === 'p-speech') S.settings.speech = el.checked;
@@ -799,7 +799,9 @@
     else return;
     save();
     applySettings();
+    anim('reset');
     render();
+    anim('idle', view.name, app);
   });
 
   doc.addEventListener('keydown', (e) => {

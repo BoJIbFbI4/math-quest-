@@ -116,9 +116,8 @@ h1, h2, h3, p { margin: 0; }
 .bubble.think { border-color: var(--warn); background: var(--warn-soft); }
 
 /* Home */
-.home .langs { display: flex; gap: 8px; }
-.lang-btn { min-width: 64px; height: 52px; font-size: 18px; font-weight: 800; letter-spacing: .04em; }
-.lang-btn.on { background: var(--blue); border-color: #1d4fae; color: #fff; }
+.lang-pick { position: relative; height: 52px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; cursor: pointer; }
+.lang-sel { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; } /* 16px: iOS zooms into smaller fields */
 .hero { display: flex; align-items: center; gap: 18px; margin: 14px 0 22px; }
 .hero .bubble { font-size: clamp(20px, 3.2vmin, 30px); }
 .pick { font-size: clamp(22px, 3.4vmin, 30px); font-weight: 900; margin-bottom: 14px; }
@@ -336,7 +335,8 @@ h1, h2, h3, p { margin: 0; }
 .pic-gap { width: 14px; }
 
 /* Round end */
-.end { display: grid; place-items: center; min-height: calc(100dvh - 28px); }
+.end { display: grid; place-items: center; grid-template-rows: auto 1fr; min-height: calc(100dvh - 28px); }
+.end > .top { justify-self: stretch; }
 .end-card { width: min(640px, 100%); text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; padding: 28px 24px; }
 .end-stars { display: flex; gap: 10px; font-size: clamp(64px, 12vmin, 104px); line-height: 1; }
 .end-stars .star { color: #dde2ea; }
