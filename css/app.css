@@ -682,7 +682,6 @@ html.gsap .btn3d { transition: border-bottom-width .06s; }
 
 .end-buddy-wrap { display: flex; justify-content: center; }
 
-/* Stops are bare circles so the road drawn between them stays visible. */
 .lvl.btn3d { background: none; border: 0; min-height: 0; padding: 8px 4px; gap: 6px; }
 .lvl.locked.btn3d, .lvl.practice.btn3d { background: none; }
 .lvl:nth-of-type(even) { margin-top: 64px; }

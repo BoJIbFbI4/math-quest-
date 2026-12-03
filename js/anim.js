@@ -95,7 +95,6 @@
   };
 
   const A = (MQ.anim = {
-    // True while the world wipe covers the screen.
     blocking: () => now() < busyUntil,
 
     reset() {
@@ -208,6 +207,5 @@
     },
   });
 
-  // Lets CSS hand its fallback keyframes over to GSAP when GSAP is actually animating.
   if (g.document && gs()) g.document.documentElement.classList.add('gsap');
 })(globalThis);
