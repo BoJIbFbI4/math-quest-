@@ -45,7 +45,6 @@
           0.5
         )
         .from(all(root, '.home-foot .big-btn'), { scale: 0.5, opacity: 0, duration: 0.5, ease: 'back.out(2.2)', clearProps: 'transform,opacity' }, '-=0.25')
-        // Idle wave on the title once it has landed.
         .add(() => run((G2) => G2.to(letters, { y: -7, duration: 0.7, ease: 'sine.inOut', stagger: { each: 0.08, yoyo: true, repeat: -1 } })));
     },
 
@@ -75,7 +74,6 @@
       tl.from(card, { scale: 0.6, opacity: 0, duration: 0.5, ease: 'back.out(1.8)', clearProps: 'transform,opacity' })
         .from(all(root, '.end-buddy-wrap'), { y: -90, opacity: 0, duration: 0.7, ease: 'bounce.out', clearProps: 'transform,opacity' }, 0.15)
         .from(all(root, '.burst'), { opacity: 0, duration: 0.9 }, 0.3);
-      // Each earned star slams in with a little thump of the card.
       all(root, '.end-stars .star.on').forEach((star) => {
         tl.from(star, { scale: 0, rotation: -220, y: -90, duration: 0.55, ease: 'back.out(2.4)', clearProps: 'transform' }, '-=0.12')
           .call(() => MQ.sfx && MQ.sfx.play('tap'))
@@ -97,7 +95,7 @@
   };
 
   const A = (MQ.anim = {
-    // True while the world wipe covers the screen; the app ignores keys meanwhile.
+    // True while the world wipe covers the screen.
     blocking: () => now() < busyUntil,
 
     reset() {
@@ -109,7 +107,6 @@
       if (ENTER[name]) run((G) => ENTER[name](G, root));
     },
 
-    // A new problem deals in: the card lifts up, then the equation pieces pop one by one.
     problemIn(root) {
       run((G) => {
         G.from(all(root, '.q-card'), { y: 26, scale: 0.96, opacity: 0, duration: 0.4, ease: 'back.out(1.7)', clearProps: 'transform,opacity' });
@@ -141,7 +138,6 @@
       run((G) => G.fromTo(btn, { scale: 0.84 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1.1, 0.4)', clearProps: 'transform' }));
     },
 
-    // Road between the level stops; redrawn on resize because the stops wrap differently per orientation.
     levelPath(container, draw) {
       const G = gs();
       if (!G || !container) return;
@@ -160,7 +156,7 @@
         const mx = (x0 + x1) / 2;
         d += ` C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`;
       }
-      // The HTML parser puts <svg> in the SVG namespace for us.
+      // HTML parsing sets the SVG namespace, so no namespace URL literal is needed.
       container.insertAdjacentHTML('afterbegin', `<svg class="lvl-trail" viewBox="0 0 ${box.width} ${box.height}" aria-hidden="true"><path d="${d}"/></svg>`);
       const path = container.querySelector('.lvl-trail path');
       if (draw) {
@@ -171,8 +167,7 @@
       }
     },
 
-    // A circle in the next world's colour grows from what was tapped, the screen swaps under it, then it melts away.
-    // Created outside the per-screen context so the navigation it triggers cannot cancel it halfway.
+    // Lives outside the per-screen context so the navigation it triggers cannot cancel it halfway.
     worldWipe(origin, color, emoji, swap) {
       const G = gs();
       if (!G || !origin || !origin.getBoundingClientRect) return swap();
