@@ -6,7 +6,10 @@ const { MQ } = require('./_load');
 test('without GSAP every animation hook is a harmless no-op', () => {
   assert.equal(globalThis.gsap, undefined);
   const fakeRoot = { querySelector: () => null, querySelectorAll: () => [] };
-  for (const name of ['home', 'levels', 'play', 'end', 'stickers', 'parent']) MQ.anim.enter(name, fakeRoot);
+  for (const name of ['home', 'levels', 'play', 'end', 'stickers', 'parent']) {
+    MQ.anim.enter(name, fakeRoot);
+    MQ.anim.idle(name, fakeRoot);
+  }
   MQ.anim.problemIn(fakeRoot);
   MQ.anim.correct(fakeRoot);
   MQ.anim.press(null);

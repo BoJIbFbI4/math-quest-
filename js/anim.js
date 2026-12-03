@@ -45,7 +45,7 @@
           0.5
         )
         .from(all(root, '.home-foot .big-btn'), { scale: 0.5, opacity: 0, duration: 0.5, ease: 'back.out(2.2)', clearProps: 'transform,opacity' }, '-=0.25')
-        .add(() => run((G2) => G2.to(letters, { y: -7, duration: 0.7, ease: 'sine.inOut', stagger: { each: 0.08, yoyo: true, repeat: -1 } })));
+        .add(() => A.idle('home', root));
     },
 
     levels(G, root) {
@@ -104,6 +104,11 @@
 
     enter(name, root) {
       if (ENTER[name]) run((G) => ENTER[name](G, root));
+    },
+
+    idle(name, root) {
+      if (name === 'home') run((G) => G.to(all(root, '.logo span'), { y: -7, duration: 0.7, ease: 'sine.inOut', stagger: { each: 0.08, yoyo: true, repeat: -1 } }));
+      else if (name === 'levels') A.levelPath(root.querySelector('.path'), false);
     },
 
     problemIn(root) {
